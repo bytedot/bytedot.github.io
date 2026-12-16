@@ -1,0 +1,100 @@
+/* 书以外的单张纸：申请表单、关于、404。颜色和 book.css 一致 */
+:root {
+  --paper: #ebece7;
+  --ink: #26232c;
+  --lead: #66636e;
+  --seal: #a43a30;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { min-height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: light; }
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 28px 16px;
+  background: #17151c radial-gradient(85% 80% at 50% 45%, #3d3a45 0%, #26242c 50%, #15131a 100%) fixed;
+  color: var(--ink);
+  font: 17px/1.9 var(--serif);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  padding: 56px 60px 48px;
+  background: var(--paper) url(../img/paper.webp);
+  box-shadow: 0 1px 0 #fff inset, 0 18px 50px rgba(10, 8, 14, .55);
+}
+.sheet h1 { margin: 0 0 1.3em; font-size: 1.62em; line-height: 1.5; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+.sheet p { margin: 0 0 1em; }
+.sheet a { color: inherit; text-decoration: underline; text-decoration-color: var(--seal); text-decoration-thickness: 1.5px; text-underline-offset: .34em; }
+.sheet a:hover { color: var(--seal); }
+.sheet :focus-visible { outline: 2px solid var(--seal); outline-offset: 4px; }
+.sheet [hidden] { display: none !important; }
+
+/* ───────── 申请表单 ───────── */
+
+.registration-field { margin-bottom: 26px; }
+.registration-field label { display: flex; align-items: baseline; gap: 10px; font-weight: 600; }
+.registration-required { color: var(--lead); font-size: 13px; font-weight: 400; }
+
+.registration-field input,
+.registration-field select,
+.registration-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--lead);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.registration-field textarea { resize: vertical; }
+.registration-field ::placeholder { color: var(--lead); opacity: 1; }
+.registration-field input:focus,
+.registration-field select:focus,
+.registration-field textarea:focus { outline: 0; border-bottom-color: var(--seal); box-shadow: 0 1px 0 var(--seal); }
+.registration-field input[aria-invalid="true"] { border-bottom-color: var(--seal); }
+
+.registration-field p { margin: 8px 0 0; font-size: 14px; line-height: 1.7; }
+.registration-help { color: var(--lead); }
+.registration-error, .registration-status { color: var(--seal); }
+.registration-status { margin-top: 16px !important; font-size: 15px; }
+.registration-loading, .registration-status.is-checking { color: var(--lead); }
+.registration-loading { display: flex; align-items: center; gap: 8px; }
+.registration-spinner {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border: 2px solid rgba(38, 35, 44, .25);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: registration-spin .7s linear infinite;
+}
+@keyframes registration-spin { to { transform: rotate(360deg); } }
+
+.registration-submit {
+  width: 100%;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.registration-submit:hover { background: #3b3744; }
+.registration-submit:disabled { background: #a3a2a6; cursor: not-allowed; }
+.registration-back { margin: 30px 0 0 !important; }
+
+@media (max-width: 520px) { .sheet { padding: 36px 26px 32px; } }
+@media (prefers-reduced-motion: reduce) { .registration-spinner { animation: none; } }

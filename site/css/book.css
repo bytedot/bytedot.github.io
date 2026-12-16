@@ -1,0 +1,455 @@
+/*
+ * 一本书，放在雾里；翻开以后，天就黑了。
+ * 颜色都取自封面上的 logo：炭黑的外套、灰白的雾、右下角的红印章。
+ */
+:root {
+  --cloth: #26232e;
+  --night: #17151c;
+  --mist: #cdd1ce;
+  --paper: #ebece7;
+  --ink: #26232c;
+  --lead: #66636e;
+  --seal: #a43a30;
+  --shade: #1b1823;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+
+  /* 由 js/book.js 按窗口大小设置 */
+  --lip: 7px;               /* 封皮比内页多出来的边 */
+  --w: 480px;
+  --h: 668px;
+  --fs: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.9;
+}
+
+a { color: inherit; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ───────── 背景：合上是雾，翻开是夜 ───────── */
+
+.js body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+
+.backdrop, .backdrop > div { position: absolute; inset: 0; }
+.backdrop {
+  background:
+    radial-gradient(70% 60% at 68% 24%, rgba(244, 246, 243, .95), rgba(244, 246, 243, 0)),
+    linear-gradient(200deg, #dfe2df 0%, #c3c7c6 45%, #8f9297 100%);
+}
+.backdrop__night {
+  opacity: 0;
+  background: radial-gradient(85% 80% at 50% 45%, #302d39 0%, #1f1d25 50%, #131117 100%);
+}
+.backdrop__glow {
+  opacity: 0;
+  transition: opacity .4s;
+  background: radial-gradient(62% 66% at 50% 50%, rgba(205, 211, 207, .42), rgba(205, 211, 207, 0));
+}
+
+/* 天上吊着的东西，由 js/sky.js 摆放。原点在线的顶端，所以摇摆就是转动 */
+.hang { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.hang canvas { position: absolute; display: block; }
+.hang__lit { opacity: 0; transition: opacity .5s; }
+.hang.is-away { visibility: hidden !important; }
+
+/* ───────── 舞台与书 ───────── */
+
+.js:not(.is-ready) .stage { visibility: hidden; }        /* 书摆好之前先别露面 */
+
+.js .stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 2600px;
+  touch-action: pan-y pinch-zoom;      /* 横着划留给翻书，竖着划留给长文章滚动 */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.js .stage img, .js .stage a { -webkit-user-drag: none; }
+.js .stage.is-dragging, .js .stage.is-dragging * { cursor: grabbing !important; }
+
+.js .book {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+
+/* 除了书页和合着的封面，别的零件都不接收点击 */
+.ground, .board, .spine, .block__fore, .block__foot, .stack, .cast, .leaf, .lid.is-open { pointer-events: none; }
+.lid.is-open * { pointer-events: none; }
+
+/* 书投在桌上的影子 */
+.ground {
+  position: absolute;
+  top: 0;
+  right: -10px;
+  width: calc(var(--w) * 2 + 20px);
+  height: calc(var(--h) + 14px);
+  transform-origin: 100% 50%;
+  background: rgba(19, 17, 24, .62);
+  filter: blur(22px);
+}
+
+/* 封底的硬壳，比内页大一圈 */
+.board {
+  position: absolute;
+  top: calc(var(--lip) * -1);
+  left: 0;
+  width: calc(var(--w) + var(--lip));
+  height: calc(var(--h) + var(--lip) * 2);
+  border-radius: 1px 4px 4px 1px;
+  background: var(--cloth) url(../img/cloth.webp);
+}
+.board__fore, .board__foot, .lid__fore, .lid__foot, .block__fore, .block__foot {
+  position: absolute;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.board__fore, .lid__fore { top: 0; width: 5px; height: 100%; left: calc(100% - 2.5px); background: #3a3644; }
+.board__foot, .lid__foot { left: 0; width: 100%; height: 5px; top: calc(100% - 2.5px); background: #1a1820; }
+.board { transform-style: preserve-3d; }
+.board__fore { transform: translateZ(-2.5px) rotateY(90deg); }
+.board__foot { transform: translateZ(-2.5px) rotateX(-90deg); }
+
+/* 书脊：把封面和封底连起来 */
+.spine {
+  position: absolute;
+  top: calc(var(--lip) * -1);
+  left: -20px;
+  width: 40px;
+  height: calc(var(--h) + var(--lip) * 2);
+  background: #1d1a24;
+}
+
+/* 书口：一叠纸的侧面。厚度由 js/book.js 控制，书摊平以后就看不见了 */
+.block__fore {
+  top: 0;
+  left: calc(var(--w) - 20px);
+  width: 40px;
+  height: var(--h);
+  background: linear-gradient(90deg, rgba(27, 24, 35, .3), rgba(27, 24, 35, 0) 24%), repeating-linear-gradient(90deg, #e4e5e0 0 1px, #bfc0be 1px 2px);
+}
+.block__foot {
+  left: 0;
+  top: calc(var(--h) - 20px);
+  width: var(--w);
+  height: 40px;
+  background: linear-gradient(180deg, rgba(27, 24, 35, .42), rgba(27, 24, 35, .06) 30%), repeating-linear-gradient(180deg, #d6d7d2 0 1px, #adaeae 1px 2px);
+}
+
+/* 摊开后，两边露出的一叠书页边 */
+.stack {
+  position: absolute;
+  top: 1px;
+  width: 7px;
+  height: calc(var(--h) - 2px);
+  transform: translateZ(-1px);
+}
+.stack--right { left: 100%; transform-origin: 0 50%; background: repeating-linear-gradient(90deg, #d6d7d2 0 1px, #94949a 1px 2px); }
+.stack--left { right: 100%; transform-origin: 100% 50%; background: repeating-linear-gradient(90deg, #d6d7d2 0 1px, #94949a 1px 2px); }
+
+/* ───────── 封面 ───────── */
+
+.lid {
+  position: absolute;
+  top: calc(var(--lip) * -1);
+  left: 0;
+  width: calc(var(--w) + var(--lip));
+  height: calc(var(--h) + var(--lip) * 2);
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+.lid__fore { transform: translateZ(2.5px) rotateY(90deg); }
+.lid__foot { transform: translateZ(2.5px) rotateX(-90deg); }
+
+.js .cover, .lid__inside {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background: var(--cloth) url(../img/cloth.webp);
+}
+.js .cover { transform: translateZ(5px); border-radius: 2px 5px 5px 2px; }
+.lid__inside { transform: rotateY(180deg); border-radius: 5px 2px 2px 5px; }
+
+/* 布面上的光，和书脊旁的压槽 */
+.js .cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .34) 0, rgba(255, 255, 255, .07) 1.2%, rgba(255, 255, 255, 0) 4.6%, rgba(0, 0, 0, .42) 6.1%, rgba(0, 0, 0, .12) 7.2%, rgba(255, 255, 255, .09) 8.1%, rgba(255, 255, 255, 0) 10%),
+    linear-gradient(148deg, rgba(226, 231, 228, .17), rgba(226, 231, 228, 0) 46%, rgba(0, 0, 0, .3) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), inset -1px -1px 3px rgba(0, 0, 0, .5);
+  border-radius: inherit;
+}
+
+.cover__title { margin: 0; position: absolute; left: 15.5%; top: 10.5%; width: min(68%, var(--h) * .58); line-height: 0; }   /* 手机横屏时封面很扁，按高度收窄 */
+.cover__title svg { width: 100%; height: auto; overflow: visible; }
+.cover__press { stroke: rgba(8, 6, 12, .75); transform: translate(0, -3px); }
+
+.cover__plate {
+  position: absolute;
+  right: 8.5%;
+  bottom: 6.4%;
+  width: min(25%, var(--h) * .3);
+  padding: 1.5%;
+  background: rgba(8, 6, 12, .3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .09);
+  line-height: 0;
+}
+.cover__plate img { display: block; width: 100%; height: auto; }
+
+/* 左边和书名对齐，字脚和 logo 的下沿对齐 */
+.cover__copyright {
+  position: absolute;
+  left: 15.5%;
+  bottom: 6.4%;
+  margin: 0 0 -.2em;
+  font-size: clamp(11px, calc(var(--w) * .023), 14px);
+  line-height: 1;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
+  color: #96959c;
+  text-shadow: 0 -1px 0 rgba(8, 6, 12, .75);
+}
+
+/* ───────── 书页 ───────── */
+
+.page {
+  background-color: var(--paper);
+  background-image: url(../img/paper.webp);
+  color: var(--ink);
+  font-size: var(--fs);
+}
+.js .page {
+  position: absolute;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  visibility: hidden;
+}
+.js .page.is-shown { visibility: visible; }
+.js .book > .page { transform: translateZ(0); }
+.js .book > .page.is-ghost { visibility: visible; opacity: 0; transform: translateZ(.2px); }
+.js .page[data-side="left"] { left: calc(var(--w) * -1); }
+.js .page[data-side="right"] { left: 0; }
+
+/* 订口的阴影：纸弯进书脊 */
+.js .page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.page[data-side="left"]::before {
+  background:
+    linear-gradient(270deg, rgba(27, 24, 35, .36) 0, rgba(27, 24, 35, .16) 1.8%, rgba(27, 24, 35, .055) 6%, rgba(255, 255, 255, .22) 12%, rgba(255, 255, 255, 0) 26%),
+    linear-gradient(90deg, rgba(27, 24, 35, .07), rgba(27, 24, 35, 0) 5%);
+}
+.page[data-side="right"]::before {
+  background:
+    linear-gradient(90deg, rgba(27, 24, 35, .42) 0, rgba(27, 24, 35, .2) 1.8%, rgba(27, 24, 35, .065) 6%, rgba(255, 255, 255, .18) 11.5%, rgba(255, 255, 255, 0) 26%),
+    linear-gradient(270deg, rgba(27, 24, 35, .05), rgba(27, 24, 35, 0) 4%);
+}
+
+/* 页码 */
+.js .page[data-folio]::after {
+  content: attr(data-folio);
+  position: absolute;
+  bottom: 2.6%;
+  font-size: .78em;
+  line-height: 1.6;
+  color: var(--lead);
+  font-variant-numeric: oldstyle-nums;
+}
+.js .page[data-side="left"]::after { left: 9%; }
+.js .page[data-side="right"]::after { right: 9%; }
+
+.js .page__body {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--h) * .115) calc(var(--w) * .13) calc(var(--h) * .1);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(38, 35, 44, .3) transparent;
+}
+
+/* 手写的字：真正的文字留给读屏和搜索，看见的是画布上的铅笔字 */
+.hand-text { position: relative; }
+.hand-text > .sr-only { left: 0; top: 0; }
+.hand-text > canvas { display: block; }
+
+/* 页脚的涂鸦：正文短时贴着页脚，长时跟在文字后面。大小和位置由 js/doodles.js 定 */
+.flow { display: flow-root; position: relative; min-height: 100%; }
+.sketch { position: absolute; bottom: 0; pointer-events: none; }
+.sketch canvas { display: block; }
+
+/* 第 1 页 */
+.half-title { margin: calc(var(--h) * .2) 0 0; font-size: min(2.55em, calc(var(--h) * .105)); line-height: 1.36; }
+.byline { margin: 1.5em 0 0; font-size: min(1.5em, calc(var(--h) * .062)); line-height: 1.5; }
+
+/* 第 2 页 */
+.js .page--poem .page__body { padding: 0; }
+.poem p { margin: 0 0 .7em; }
+.js .poem p { margin: 0; }
+.poem canvas { display: block; }
+
+/* 第 3 页 */
+.doodles { margin: 0; padding: 0; list-style: none; }
+.js .doodles { position: absolute; inset: 0; }
+.js .doodles li { position: absolute; }
+.js .doodles li:nth-child(1) { left: 13%; top: 8%; }
+.js .doodles li:nth-child(2) { right: 13%; top: 35.5%; }
+.js .doodles li:nth-child(3) { left: 17%; top: 63%; }
+.doodle { display: block; text-decoration: none; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.doodle:hover { transform: translateY(-3px) rotate(-1.5deg); }
+.doodle:active { transform: scale(.97); }
+
+/* 第 4 页 */
+.toc { margin: calc(var(--h) * .05) 0 0; padding: 0; list-style: none; }
+.toc li + li { margin-top: 1.1em; }
+.toc a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: 1.2em;
+  padding: .5em 0 .62em;
+  font-size: min(1.42em, calc(var(--w) * .0632), calc(var(--h) * .06));     /* 很窄的手机、横过来的手机上缩一点 */
+  line-height: 1.55;
+  text-decoration: none;
+  word-break: keep-all;            /* 中文标题只在标点处换行 */
+  overflow-wrap: anywhere;
+  background:
+    linear-gradient(var(--seal), var(--seal)) 0 100% / 0 1.5px no-repeat,
+    linear-gradient(rgba(38, 35, 44, .28), rgba(38, 35, 44, .28)) 0 100% / 100% 1px no-repeat;
+  transition: background-size .45s cubic-bezier(.3, .7, .2, 1);
+}
+.toc a[data-page]::after { content: attr(data-page); font-variant-numeric: oldstyle-nums; color: var(--lead); }
+.toc a:hover, .toc a:focus-visible { background-size: 100% 1.5px, 100% 1px; }
+
+/* 第 5 页起：文章。写得比一页长也没关系，可以在页边距以内上下滚动 */
+.js .page--article .page__body {
+  inset: calc(var(--h) * .055) 0 calc(var(--h) * .07);
+  padding-top: calc(var(--h) * .06);
+  padding-bottom: calc(var(--h) * .03);
+}
+.page--article h2 { margin: 0 0 1.35em; font-size: min(1.62em, calc(var(--w) * .0715)); line-height: 1.5; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+.page--article p { margin: 0 0 1.1em; font-size: 1.04em; line-height: 2; text-align: justify; }
+.page--article a { text-decoration: underline; text-decoration-color: var(--seal); text-decoration-thickness: 1.5px; text-underline-offset: .34em; }
+.page--article a:hover { color: var(--seal); }
+.page--article img { max-width: 100%; height: auto; }
+
+.page a:focus-visible { outline: 2px solid var(--seal); outline-offset: 5px; border-radius: 2px; }
+
+/* ───────── 正在翻的那张纸：切成竖条，合起来就是弯的 ───────── */
+
+.leaf { position: absolute; left: 0; top: 0; width: 0; height: var(--h); transform-style: preserve-3d; }
+.strip { position: absolute; left: 0; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.face { position: absolute; inset: 0; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; background: var(--paper); }
+.face--back { transform: rotateY(180deg); }
+.js .face > .page, .js .lid__inside > .page { visibility: inherit; }
+.sh { position: absolute; inset: 0; opacity: 0; will-change: opacity; background: var(--shade); }
+.sh--a { background: linear-gradient(90deg, var(--shade), rgba(27, 24, 35, 0)); }
+.sh--b { background: linear-gradient(270deg, var(--shade), rgba(27, 24, 35, 0)); }
+
+/* 翻起的纸投在两侧页面上的影子 */
+.cast { position: absolute; top: 0; left: 0; width: var(--w); height: var(--h); overflow: hidden; transform: translateZ(.3px); }
+.cast--left { left: calc(var(--w) * -1); }
+.cast i { position: absolute; top: 0; left: 0; height: 100%; opacity: 0; will-change: transform, opacity; }
+.cast--right i { width: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(27, 24, 35, .9), rgba(27, 24, 35, .62) 62%, rgba(27, 24, 35, 0)); }
+.cast--left i { width: 120px; transform-origin: 100% 50%; background: linear-gradient(270deg, rgba(27, 24, 35, .9), rgba(27, 24, 35, 0)); }
+
+/* ───────── 铅笔和橡皮 ───────── */
+
+.tools { position: fixed; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .28s; }
+.tools.is-on { opacity: 1; }
+.tool { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.tool img, .tool i { position: absolute; display: block; }
+
+/* 笔尖在 (0,0) */
+.tool--pencil img { left: 0; top: -10px; width: 236px; height: 20px; transform-origin: 0 50%; transform: rotate(-47deg); }
+.tool--pencil i { left: 2px; top: -4px; width: 214px; height: 9px; transform-origin: 0 50%; transform: rotate(-28deg); border-radius: 50%; background: linear-gradient(90deg, rgba(27, 24, 35, .5), rgba(27, 24, 35, .2) 60%, rgba(27, 24, 35, 0)); filter: blur(4px); }
+
+/* 橡皮的左下角在 (0,0) */
+.tool--eraser img { left: -9px; top: -31px; width: 104px; height: 42px; transform-origin: 9px 31px; transform: rotate(-31deg); }
+.tool--eraser i { left: -8px; top: -20px; width: 98px; height: 30px; transform-origin: 8px 20px; transform: rotate(-19deg); border-radius: 12px; background: rgba(27, 24, 35, .34); filter: blur(7px); }
+
+/* ───────── 小黑洞：由 js/hole.js 摆放，原点在洞的正中 ───────── */
+
+.hole { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; animation: hole-in 1.4s .3s both; }
+.hole canvas, .hole__flash, .hole__mouth { position: absolute; display: block; }
+.hole__flash, .hole__mouth { translate: -50% -50%; border-radius: 50%; }
+.hole__flash { opacity: 0; background: radial-gradient(closest-side, rgba(250, 190, 100, .62), rgba(250, 190, 100, .2) 45%, rgba(250, 190, 100, 0)); }
+.hole__mouth { pointer-events: auto; }
+.hole__mouth.is-full { cursor: pointer; }
+@keyframes hole-in { from { opacity: 0; } }
+
+/* 拿在手里、正在飞的东西都画在这一张上 */
+.air { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
+.js .stage.is-over-thing, .js .stage.is-over-thing * { cursor: grab !important; }
+.js .stage.is-holding, .js .stage.is-holding * { cursor: grabbing !important; }
+
+/* ───────── 键盘按钮：平时看不见，按 Tab 才出现 ───────── */
+
+.turners { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 8px; }
+.turners button {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  font: 14px/1.6 var(--serif);
+}
+.turners button:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+}
+
+/* ───────── 没有 JavaScript 时：按顺序排下来，照样能读 ───────── */
+
+html:not(.js) .backdrop, html:not(.js) .turners, html:not(.js) .hole, html:not(.js) .air { display: none; }
+html:not(.js) .book { max-width: 560px; margin: 0 auto; padding: 24px 16px; }
+html:not(.js) .cover { padding: 48px 40px; background: var(--cloth); position: relative; min-height: 560px; }
+html:not(.js) .page { margin-top: 16px; padding: 40px; }
+html:not(.js) .page .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; white-space: normal; }
+html:not(.js) .page canvas { display: none; }

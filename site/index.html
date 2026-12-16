@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>半丈天高</title>
+  <meta name="description" content="半丈天高的个人网站，一本可以翻开的书。">
+  <meta name="author" content="bztg">
+  <meta name="theme-color" content="#cdd1ce">
+  <link rel="canonical" href="https://bztg.org/">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:title" content="半丈天高">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bztg.org/">
+  <meta property="og:image" content="https://bztg.org/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/book.css">
+  <script>
+    /* 有 JavaScript 才变成一本书；脚本万一出错，就退回普通的长页面，内容照样能读 */
+    (function (c) {
+      c.add('js');
+      addEventListener('error', function (e) {
+        if (!c.contains('is-ready') && (e.target === window || e.target.tagName === 'SCRIPT')) c.remove('js');
+      }, true);
+    })(document.documentElement.classList);
+  </script>
+  <script defer src="js/hand.js"></script>
+  <script defer src="js/shapes.js"></script>
+  <script defer src="js/doodles.js"></script>
+  <script defer src="js/hole.js"></script>
+  <script defer src="js/sky.js"></script>
+  <script defer src="js/poem.js"></script>
+  <script defer src="js/book.js"></script>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="backdrop__night"></div>
+  <div class="backdrop__glow"></div>
+  <div class="backdrop__sky"></div>
+</div>
+
+<main class="stage" id="stage">
+  <div class="book" id="book">
+
+    <!-- ───────── 封面 ───────── -->
+    <section class="cover" id="cover" aria-label="封面">
+      <h1 class="cover__title">
+        <svg viewBox="-4 -4 985 608" role="img" aria-label="Do not go gentle into that good night">
+          <defs>
+            <radialGradient id="foil" gradientUnits="userSpaceOnUse" cx="170" cy="40" r="900">
+              <stop offset="0" stop-color="#f7f8f4"/>
+              <stop offset=".32" stop-color="#cfd3ce"/>
+              <stop offset=".68" stop-color="#96959c"/>
+              <stop offset="1" stop-color="#6b6875"/>
+            </radialGradient>
+          </defs>
+          <g fill="none" stroke-width="7" stroke-linejoin="round">
+            <path class="cover__press" d="M0 3.5V96.5H27C60 96.5 80 77 80 50S60 3.5 27 3.5ZM153 1C181 1 204 22 204 50S181 99 153 99S102 78 102 50S125 1 153 1ZM278 100V2L356 98V0M435 1C463 1 486 22 486 50S463 99 435 99S384 78 384 50S407 1 435 1ZM499 3.5H567M533 3.5V100M88 185C79 173 66 167 51 167C23 167 0 188 0 216S23 265 51 265C68 265 84 258 95 246V221H61M172 167C200 167 223 188 223 216S200 265 172 265S121 244 121 216S144 167 172 167ZM378 185C369 173 356 167 341 167C313 167 290 188 290 216S313 265 341 265C358 265 374 258 385 246V221H351M464 169.5H418V262.5H464M418 215H458M492 266V168L570 264V166M595 169.5H663M629 169.5V266M690 166V262.5H733M805 169.5H759V262.5H805M759 215H799M0 332V432M35 432V334L113 430V332M138 335.5H206M172 335.5V432M269 333C297 333 320 354 320 382S297 431 269 431S218 410 218 382S241 333 269 333ZM384 335.5H452M418 335.5V432M475 332V432M549 332V432M475 381H549M572 432L615 333L658 432M587 398H643M661 335.5H729M695 335.5V432M88 517C79 505 66 499 51 499C23 499 0 520 0 548S23 597 51 597C68 597 84 590 95 578V553H61M172 499C200 499 223 520 223 548S200 597 172 597S121 576 121 548S144 499 172 499ZM295 499C323 499 346 520 346 548S323 597 295 597S244 576 244 548S267 499 295 499ZM374 501.5V594.5H401C434 594.5 454 575 454 548S434 501.5 401 501.5ZM529 598V500L607 596V498M642 498V598M758 517C749 505 736 499 721 499C693 499 670 520 670 548S693 597 721 597C738 597 754 590 765 578V553H731M798 498V598M872 498V598M798 547H872M897 501.5H965M931 501.5V598"/>
+            <path stroke="url(#foil)" d="M0 3.5V96.5H27C60 96.5 80 77 80 50S60 3.5 27 3.5ZM153 1C181 1 204 22 204 50S181 99 153 99S102 78 102 50S125 1 153 1ZM278 100V2L356 98V0M435 1C463 1 486 22 486 50S463 99 435 99S384 78 384 50S407 1 435 1ZM499 3.5H567M533 3.5V100M88 185C79 173 66 167 51 167C23 167 0 188 0 216S23 265 51 265C68 265 84 258 95 246V221H61M172 167C200 167 223 188 223 216S200 265 172 265S121 244 121 216S144 167 172 167ZM378 185C369 173 356 167 341 167C313 167 290 188 290 216S313 265 341 265C358 265 374 258 385 246V221H351M464 169.5H418V262.5H464M418 215H458M492 266V168L570 264V166M595 169.5H663M629 169.5V266M690 166V262.5H733M805 169.5H759V262.5H805M759 215H799M0 332V432M35 432V334L113 430V332M138 335.5H206M172 335.5V432M269 333C297 333 320 354 320 382S297 431 269 431S218 410 218 382S241 333 269 333ZM384 335.5H452M418 335.5V432M475 332V432M549 332V432M475 381H549M572 432L615 333L658 432M587 398H643M661 335.5H729M695 335.5V432M88 517C79 505 66 499 51 499C23 499 0 520 0 548S23 597 51 597C68 597 84 590 95 578V553H61M172 499C200 499 223 520 223 548S200 597 172 597S121 576 121 548S144 499 172 499ZM295 499C323 499 346 520 346 548S323 597 295 597S244 576 244 548S267 499 295 499ZM374 501.5V594.5H401C434 594.5 454 575 454 548S434 501.5 401 501.5ZM529 598V500L607 596V498M642 498V598M758 517C749 505 736 499 721 499C693 499 670 520 670 548S693 597 721 597C738 597 754 590 765 578V553H731M798 498V598M872 498V598M798 547H872M897 501.5H965M931 501.5V598"/>
+          </g>
+        </svg>
+      </h1>
+      <p class="cover__copyright" lang="en">©2025-2026 BZTG.ORG</p>
+      <div class="cover__plate"><img src="img/logo.webp" width="384" height="384" alt="半丈天高的标志" draggable="false"></div>
+    </section>
+
+    <!--
+      ───────── 内页 ─────────
+      一个 <section class="page"> 就是一页，按顺序排：第 1、3、5… 页在左，第 2、4、6… 页在右。
+      想加一页，复制最后一个 <section> 接在后面，改掉 id 和内容；书会自动变厚，也就能继续往后翻。
+      要让第 4 页的目录能跳过去，在目录里照样加一行 <li>，href 写成 #新页的id。
+    -->
+
+    <!-- 第 1 页 -->
+    <section class="page page--half-title" id="title-page" aria-label="扉页" data-sketch="candle">
+      <div class="page__body">
+        <p class="half-title" lang="en" data-hand="title">Do not go gentle<br>into that good night</p>
+        <p class="byline" lang="en" data-hand="byline">Dylan Thomas</p>
+      </div>
+    </section>
+
+    <!-- 第 2 页：手机直接显示全诗；电脑上滚轮向下写、向上擦 -->
+    <section class="page page--poem" id="poem" aria-label="Do not go gentle into that good night">
+      <div class="page__body">
+        <div class="poem" lang="en">
+          <p>Do not go gentle into that good night,<br>
+             Old age should burn and rave at close of day;<br>
+             Rage, rage against the dying of the light.</p>
+          <p>Though wise men at their end know dark is right,<br>
+             Because their words had forked no lightning they<br>
+             Do not go gentle into that good night.</p>
+          <p>Good men, the last wave by, crying how bright<br>
+             Their frail deeds might have danced in a green bay,<br>
+             Rage, rage against the dying of the light.</p>
+          <p>Wild men who caught and sang the sun in flight,<br>
+             And learn, too late, they grieved it on its way,<br>
+             Do not go gentle into that good night.</p>
+          <p>Grave men, near death, who see with blinding sight<br>
+             Blind eyes could blaze like meteors and be gay,<br>
+             Rage, rage against the dying of the light.</p>
+          <p>And you, my father, there on the sad height,<br>
+             Curse, bless me now with your fierce tears, I pray.<br>
+             Do not go gentle into that good night.<br>
+             Rage, rage against the dying of the light.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 页 -->
+    <section class="page page--contact" id="contact" aria-label="联系方式">
+      <div class="page__body">
+        <ul class="doodles">
+          <li><a class="doodle" data-doodle="telegram" href="https://t.me/zflbztg" target="_blank" rel="noopener noreferrer me"><span>Telegram</span></a></li>
+          <li><a class="doodle" data-doodle="steam" href="https://steamcommunity.com/id/zflbztg" target="_blank" rel="noopener noreferrer me"><span>Steam</span></a></li>
+          <li><a class="doodle" data-doodle="mail" href="mailto:hi@bztg.org"><span>hi@bztg.org</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 第 4 页 -->
+    <section class="page page--contents" id="contents" aria-label="目录" data-sketch="walk">
+      <div class="page__body">
+        <ol class="toc">
+          <li><a href="#ai-is-fun">AI真好玩</a></li>
+          <li><a href="#supergrok-giveaway">SuperGrok免费发放，<wbr>数量有限送完为止</a></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 第 5 页 -->
+    <section class="page page--article" id="ai-is-fun" aria-labelledby="ai-is-fun-title" data-sketch="balls">
+      <article class="page__body">
+        <h2 id="ai-is-fun-title">AI真好玩</h2>
+        <p><a href="https://github.com/bytedot/poolians-SoWhat" target="_blank" rel="noopener noreferrer">Poolians一键扫荡.exe</a></p>
+      </article>
+    </section>
+
+    <!-- 第 6 页 -->
+    <section class="page page--article" id="supergrok-giveaway" aria-labelledby="supergrok-giveaway-title">
+      <article class="page__body">
+        <h2 id="supergrok-giveaway-title">SuperGrok免费发放，<wbr>数量有限送完为止</h2>
+        <p><a href="apply/">申请表单填写</a></p>
+        <p>填写完成表单后返回主页点击邮件按钮，发送确认邮件，需包含表单中所填写的用户名和9位数字标识。</p>
+      </article>
+    </section>
+
+  </div>
+</main>
+
+<nav class="turners" aria-label="翻页">
+  <button type="button" data-turn="-1">上一页</button>
+  <button type="button" data-turn="1">下一页</button>
+</nav>
+<p class="sr-only" id="where" aria-live="polite"></p>
+
+</body>
+</html>
